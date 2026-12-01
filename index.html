@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rafi Rig — Dui Kotha Basic Rig (60fps)</title>
+<title>Rafi Rig — Dui Kotha Basic Rig</title>
 <style>
   :root{--red:#D32928;--gold:#E8C06B;--cream:#FAF7F2;--ink:#222}
   *{box-sizing:border-box}
@@ -11,7 +11,7 @@
   header{background:var(--red);color:#fff;padding:18px 20px}
   header h1{margin:0;font-size:22px}
   header p{margin:6px 0 0;opacity:.92}
-  main{max-width:1080px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+  main{max-width:1080px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
   @media(max-width:820px){main{grid-template-columns:1fr}}
   .stage{background:#fff;border:2px solid #eee;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08)}
   .stage svg{display:block;width:100%;height:auto}
@@ -23,7 +23,7 @@
   .btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
   button{border:0;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--red);color:#fff}
   button.ghost{background:#eee;color:#222}
-  button.active{outline:3px solid var(--gold)}
+  button.active{background:#7a0f0e;outline:3px solid var(--gold)}
   .line{font-size:18px;line-height:1.5;background:#fff8e6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px}
   .meta{font-size:13px;color:#666;line-height:1.6}
   .fps{font-variant-numeric:tabular-nums;font-weight:700}
@@ -33,109 +33,103 @@
 <body>
 <header>
   <h1>Rafi Rig — Dui Kotha</h1>
-  <p>Basic skeleton rig, built in code. Bones + pivots + eased interpolation at 60fps — no pose swaps, no hard cuts.</p>
+  <p>Basic skeleton rig, built in code. Bones + pivots + eased interpolation — smooth motion, no pose swaps, no hard cuts.</p>
 </header>
 <main>
   <div class="stage">
-    <!-- Rafi, 3/4 facing right. Every moving part is its own <g> with a pivot. -->
-    <svg id="rig" viewBox="0 0 600 760" role="img" aria-label="Rafi rigged character">
-      <rect width="600" height="760" fill="#FAF7F2"/>
-      <!-- soft ground shadow -->
-      <ellipse cx="300" cy="730" rx="190" ry="18" fill="#000" opacity=".08"/>
+    <!-- Geometry, all in one 600x820 space so nothing is cropped:
+         head centre (300,250), chin ~360, neck 340-440 (overlaps head AND collar),
+         torso 410-820, shoulders (175,440) / (425,440), elbows ~590, hands ~720. -->
+    <svg id="rig" viewBox="0 0 600 820" role="img" aria-label="Rafi rigged character">
+      <rect width="600" height="820" fill="#FAF7F2"/>
+      <ellipse cx="300" cy="795" rx="180" ry="16" fill="#000" opacity=".08"/>
 
-      <!-- ============ TORSO (root, breathes) ============ -->
+      <!-- TORSO -->
       <g id="torso">
-        <!-- jacket body -->
-        <path d="M150 760 L155 560 Q160 480 230 460 L370 460 Q440 480 445 560 L450 760 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-        <!-- red shirt -->
-        <path d="M255 470 L345 470 L360 760 L240 760 Z" fill="#D32928" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-        <!-- jacket collar + zip -->
-        <path d="M230 460 L265 505 L300 470 L335 505 L370 460 L355 440 L300 455 L245 440 Z" fill="#22262c" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-        <line x1="300" y1="505" x2="300" y2="760" stroke="#e8e8e8" stroke-width="4"/>
-        <!-- pocket -->
-        <path d="M175 640 h45 v18 h-45 z" fill="#22262c" stroke="#111" stroke-width="3"/>
+        <path d="M150 820 L155 580 Q160 470 235 435 L365 435 Q440 470 445 580 L450 820 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M258 445 L342 445 L358 820 L242 820 Z" fill="#D32928" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M175 620 q40 14 80 0" fill="none" stroke="#111" stroke-width="3" opacity=".35"/>
+        <path d="M235 435 L268 485 L300 452 L332 485 L365 435 L350 415 L300 430 L250 415 Z" fill="#22262c" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="300" y1="485" x2="300" y2="820" stroke="#e8e8e8" stroke-width="4"/>
       </g>
 
-      <!-- ============ RIGHT ARM (viewer right, resting) ============ -->
-      <g id="armR" transform="translate(430 480)">
+      <!-- RIGHT ARM (viewer right, resting, hand visible at bottom) -->
+      <g id="armR" transform="translate(428 445)">
         <g id="upperArmR">
-          <path d="M-28 -10 Q30 -12 34 60 L28 190 Q26 215 0 215 Q-26 215 -28 190 L-32 60 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-          <g id="forearmR" transform="translate(0 205)">
-            <path d="M-24 -8 Q24 -8 24 55 L20 120 Q18 138 0 138 Q-18 138 -20 120 L-24 55 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-            <!-- wrist cover: hides the joint, no sharp cut -->
-            <circle cx="0" cy="128" r="24" fill="#22262c" stroke="#111" stroke-width="3"/>
-            <g id="handR" transform="translate(0 138)">
-              <path d="M-18 0 Q-20 42 0 48 Q20 42 18 0 Q10 -8 0 -8 Q-10 -8 -18 0 Z" fill="#e0a061" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-27 -10 Q28 -12 33 55 L28 140 Q26 162 2 162 Q-24 162 -27 138 L-31 55 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="0" cy="155" r="25" fill="#2b2f36" stroke="#111" stroke-width="3"/>
+          <g id="forearmR" transform="translate(0 155)">
+            <path d="M-24 -8 Q24 -8 24 48 L20 105 Q18 122 0 122 Q-18 122 -20 105 L-24 48 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="0" cy="112" r="24" fill="#22262c" stroke="#111" stroke-width="3"/>
+            <g id="handR" transform="translate(0 120)">
+              <path d="M-17 0 Q-19 38 0 44 Q19 38 17 0 Q9 -8 0 -8 Q-9 -8 -17 0 Z" fill="#e0a061" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
             </g>
           </g>
         </g>
       </g>
 
-      <!-- ============ LEFT ARM (viewer left, wave arm) ============ -->
-      <!-- shoulder pivot at (170,480). Upper arm overlaps torso, forearm overlaps upper arm, hand overlaps forearm. -->
-      <g id="armL" transform="translate(170 480)">
+      <!-- LEFT ARM (viewer left, wave arm). Shoulder pivot (172,445).
+           Arm points DOWN at rest. Positive rotation swings it up-and-out to the left. -->
+      <g id="armL" transform="translate(172 445)">
         <g id="upperArmL">
-          <path d="M-30 -12 Q28 -14 34 55 L30 175 Q28 200 2 200 Q-26 200 -28 172 L-34 55 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-          <!-- elbow cover -->
-          <circle cx="0" cy="192" r="26" fill="#2b2f36" stroke="#111" stroke-width="3"/>
-          <g id="forearmL" transform="translate(0 192)">
-            <path d="M-25 -10 Q25 -10 25 50 L21 115 Q19 132 0 132 Q-19 132 -21 115 L-25 50 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-            <!-- wrist cover -->
-            <circle cx="0" cy="122" r="25" fill="#22262c" stroke="#111" stroke-width="3"/>
-            <g id="handL" transform="translate(0 130)">
-              <!-- solid mitten hand, no detailed fingers: palm + thumb, one piece -->
-              <path d="M-22 6 Q-26 30 -14 52 Q-6 64 4 62 Q22 58 24 36 L30 6 Q31 -4 22 -6 Q14 -8 10 0 L8 -28 Q7 -38 -2 -38 Q-11 -38 -12 -28 L-13 -2 Q-18 -10 -24 -4 Q-28 0 -22 6 Z" fill="#e0a061" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-28 -10 Q28 -12 33 55 L28 140 Q26 162 2 162 Q-24 162 -27 138 L-31 55 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="0" cy="155" r="25" fill="#2b2f36" stroke="#111" stroke-width="3"/>
+          <g id="forearmL" transform="translate(0 155)">
+            <path d="M-24 -8 Q24 -8 24 48 L20 105 Q18 122 0 122 Q-18 122 -20 105 L-24 48 Z" fill="#2b2f36" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="0" cy="112" r="24" fill="#22262c" stroke="#111" stroke-width="3"/>
+            <g id="handL" transform="translate(0 120)">
+              <!-- solid open hand, no detailed fingers: palm + thumb, one piece, clearly open -->
+              <path d="M-24 4 Q-28 28 -14 48 Q-4 60 8 56 Q24 50 24 30 L28 -2 Q29 -12 20 -13 Q12 -14 9 -4 L6 -30 Q5 -40 -4 -40 Q-13 -40 -14 -30 L-15 -6 Q-20 -14 -26 -8 Q-30 -2 -24 4 Z" fill="#e0a061" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
             </g>
           </g>
         </g>
       </g>
 
-      <!-- ============ NECK + HEAD (pivot at neck) ============ -->
+      <!-- NECK: wide, overlaps chin (top) and collar (bottom) — no gap -->
       <g id="neck">
-        <path d="M272 430 L328 430 L322 480 L278 480 Z" fill="#d99a5b" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M272 430 L328 430 L326 452 Q300 468 274 452 Z" fill="#000" opacity=".18"/>
+        <path d="M270 335 L330 335 L326 445 L274 445 Z" fill="#d99a5b" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M270 335 L330 335 L328 360 Q300 378 272 360 Z" fill="#000" opacity=".16"/>
       </g>
-      <g id="head" transform="translate(300 300)">
-        <!-- head shape, 3/4 facing right -->
-        <path d="M-78 -58 Q-82 42 -30 96 Q0 118 52 96 Q92 62 88 -30 Q86 -96 10 -108 Q-62 -106 -78 -58 Z" fill="#e0a061" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-        <!-- ear -->
-        <ellipse cx="-76" cy="8" rx="16" ry="24" fill="#e0a061" stroke="#111" stroke-width="3"/>
-        <path d="M-76 -6 Q-64 8 -76 22" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-        <!-- hair back -->
-        <path d="M-88 -40 Q-96 -118 -10 -132 Q84 -128 92 -52 Q96 -20 84 -6 Q88 -70 40 -96 Q-30 -110 -70 -72 Q-82 -58 -88 -40 Z" fill="#151515"/>
-        <!-- eyes -->
+
+      <!-- HEAD: centre (300,250), chin ~360, so it sits ON the neck -->
+      <g id="head" transform="translate(300 250)">
+        <path d="M-72 -62 Q-78 38 -28 88 Q0 108 48 88 Q86 58 82 -32 Q80 -92 8 -100 Q-58 -98 -72 -62 Z" fill="#e0a061" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="-70" cy="6" rx="14" ry="21" fill="#e0a061" stroke="#111" stroke-width="3"/>
+        <path d="M-70 -6 Q-60 6 -70 18" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <!-- hair back, only above the forehead -->
+        <path d="M-82 -44 Q-90 -112 -8 -124 Q78 -120 86 -54 Q88 -34 78 -30 Q82 -74 38 -92 Q-28 -102 -64 -72 Q-76 -60 -82 -44 Z" fill="#151515"/>
+        <!-- brows: ABOVE the eyes, BELOW the hairline — visible, not covered -->
+        <g id="browL" transform="translate(-34 -38)"><path d="M-20 4 Q0 -8 20 2 Q0 -12 -20 4 Z" fill="#151515"/></g>
+        <g id="browR" transform="translate(34 -42)"><path d="M-19 2 Q0 -10 20 3 Q0 -12 -19 2 Z" fill="#151515"/></g>
+        <!-- eyes: smaller, wider apart, not googly -->
         <g id="eyes">
           <g id="eyeL">
-            <ellipse cx="-38" cy="-6" rx="17" ry="20" fill="#fff" stroke="#111" stroke-width="3"/>
-            <circle class="pupil" cx="-33" cy="-4" r="9" fill="#3a2415"/><circle cx="-30" cy="-8" r="3" fill="#fff"/>
+            <ellipse cx="-34" cy="-12" rx="14" ry="16" fill="#fff" stroke="#111" stroke-width="3"/>
+            <circle class="pupil" cx="-30" cy="-10" r="7" fill="#3a2415"/><circle cx="-27" cy="-13" r="2.5" fill="#fff"/>
+            <path d="M-48 -26 Q-34 -30 -20 -26" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
           </g>
           <g id="eyeR">
-            <ellipse cx="38" cy="-10" rx="16" ry="19" fill="#fff" stroke="#111" stroke-width="3"/>
-            <circle class="pupil" cx="42" cy="-8" r="8.5" fill="#3a2415"/><circle cx="45" cy="-12" r="3" fill="#fff"/>
+            <ellipse cx="34" cy="-15" rx="13" ry="15" fill="#fff" stroke="#111" stroke-width="3"/>
+            <circle class="pupil" cx="37" cy="-13" r="7" fill="#3a2415"/><circle cx="40" cy="-16" r="2.5" fill="#fff"/>
+            <path d="M21 -28 Q34 -32 47 -28" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
           </g>
         </g>
-        <!-- brows: pivot at inner end, so they raise / furrow -->
-        <g id="browL" transform="translate(-38 -36)"><path d="M-24 6 Q-2 -8 22 2 Q2 -14 -24 6 Z" fill="#151515"/></g>
-        <g id="browR" transform="translate(38 -40)"><path d="M-22 2 Q0 -10 22 4 Q0 -14 -22 2 Z" fill="#151515"/></g>
-        <!-- nose -->
-        <path d="M18 18 Q28 38 14 46" fill="none" stroke="#b97a3e" stroke-width="4" stroke-linecap="round"/>
-        <!-- mouths: cross-faded, never hard-swapped -->
-        <g id="mouths" transform="translate(8 62)">
-          <path id="mouthClosed" d="M-26 0 Q0 10 28 0 Q0 18 -26 0 Z" fill="#7a3b2e" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-          <path id="mouthEe" d="M-28 -2 Q0 -6 28 -2 Q26 12 0 14 Q-26 12 -28 -2 Z" fill="#5b2318" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
-          <path id="mouthAh" d="M-24 -2 Q0 -8 26 -2 Q24 26 0 28 Q-24 26 -24 -2 Z" fill="#5b2318" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
-          <path id="mouthOo" d="M-14 -4 Q0 -12 14 -4 Q12 14 0 15 Q-12 14 -14 -4 Z" fill="#5b2318" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
+        <path d="M16 14 Q26 34 12 42" fill="none" stroke="#b97a3e" stroke-width="4" stroke-linecap="round"/>
+        <g id="mouths" transform="translate(6 56)">
+          <path id="mouthClosed" d="M-24 0 Q0 9 26 0 Q0 16 -24 0 Z" fill="#7a3b2e" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+          <path id="mouthEe" d="M-26 -2 Q0 -5 26 -2 L24 6 Q0 12 -24 6 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
+          <path id="mouthAh" d="M-22 -2 Q0 -7 24 -2 Q22 24 0 26 Q-22 24 -22 -2 Z" fill="#5b2318" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
+          <path id="mouthOo" d="M-13 -4 Q0 -11 13 -4 Q11 13 0 14 Q-11 13 -13 -4 Z" fill="#5b2318" stroke="#111" stroke-width="3" stroke-linejoin="round" opacity="0"/>
         </g>
-        <!-- hair front: overlaps forehead, moves with head -->
-        <path d="M-88 -52 Q-80 -118 0 -126 Q86 -122 92 -48 Q90 -30 78 -38 Q84 -72 44 -92 Q10 -104 -30 -96 Q-66 -86 -72 -58 Q-82 -44 -88 -52 Z" fill="#151515" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M-40 -92 Q-10 -70 20 -92 Q0 -108 -40 -92 Z" fill="#151515"/>
+        <!-- hair front: sits high on the forehead, does NOT cover brows/eyes -->
+        <path d="M-82 -56 Q-74 -112 0 -118 Q80 -114 86 -52 Q84 -38 74 -42 Q78 -72 40 -88 Q6 -98 -28 -90 Q-60 -82 -66 -60 Q-76 -46 -82 -56 Z" fill="#151515" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
       </g>
     </svg>
   </div>
 
   <div class="panel">
     <h2>Rig controls</h2>
-    <p class="meta">Every slider is a bone parameter. The rig interpolates toward it every frame with easing — that is what makes it fluid instead of snappy. <span class="fps" id="fps">60 fps</span></p>
+    <p class="meta">Every slider is a bone parameter. The rig interpolates toward it every frame with easing — that is what makes it fluid instead of snappy. <span class="fps" id="fps">— fps</span></p>
     <div class="btns">
       <button id="playBtn">▶ Play demo line</button>
       <button id="waveBtn">👋 Wave</button>
@@ -147,24 +141,22 @@
     <div class="row"><label>Head tilt <span id="vTilt">0°</span></label><input id="sTilt" type="range" min="-8" max="8" value="0"></div>
     <div class="row"><label>Brows <span id="vBrow">0</span></label><input id="sBrow" type="range" min="-8" max="10" value="0"></div>
     <div class="row"><label>Mouth <span id="vMouth">closed</span></label><input id="sMouth" type="range" min="0" max="3" step="1" value="0"></div>
-    <div class="row"><label>Arm raise <span id="vArm">0°</span></label><input id="sArm" type="range" min="-10" max="70" value="0"></div>
+    <div class="row"><label>Arm raise <span id="vArm">0°</span></label><input id="sArm" type="range" min="0" max="110" value="0"></div>
     <div class="row"><label>Wave <span id="vWave">off</span></label><input id="sWave" type="range" min="0" max="100" value="0"></div>
     <h2 style="margin-top:18px">How this rig works</h2>
     <p class="meta">
-      <b>Bones:</b> neck → head, shoulder → elbow → wrist → hand. Each joint is a pivot; layers overlap at the joint and a cuff disc covers the seam, so there is no sharp cut or gap when it rotates.<br>
+      <b>Bones:</b> neck → head, shoulder → elbow → wrist → hand. Each joint is a pivot; layers overlap at the joint and a cuff disc covers the seam, so there is no sharp cut or gap when it rotates. The neck is drawn wide and overlaps both the chin and the collar.<br>
       <b>Fluid:</b> nothing swaps instantly. Every parameter eases toward its target each frame (<code>current += (target-current) × (1-e^(-dt×speed))</code>), and mouth shapes cross-fade over ~90ms.<br>
-      <b>60fps:</b> one <code>requestAnimationFrame</code> loop, breathing + blink + sway running continuously.<br>
+      <b>Loop:</b> one <code>requestAnimationFrame</code> loop drives breathing, blinking and sway continuously.<br>
       <b>Adaptable:</b> add a bone by adding a <code>&lt;g&gt;</code> with a pivot and one entry in <code>RIG</code> in the script — the same pattern scales to Tania, Dopa, or a full body.
     </p>
   </div>
 </main>
 <script>
-// ---------- Rig state: targets (what we want) vs current (what is drawn) ----------
 const RIG = {
   headTurn:{cur:0,tgt:0,speed:6}, headTilt:{cur:0,tgt:0,speed:6},
   brow:{cur:0,tgt:0,speed:8}, armRaise:{cur:0,tgt:0,speed:5},
-  wave:{cur:0,tgt:0,speed:6}, breathe:{cur:0,tgt:0,speed:2},
-  blink:{cur:0,tgt:0,speed:14}, mouth:{cur:0,tgt:0,speed:10},
+  wave:{cur:0,tgt:0,speed:6}, blink:{cur:0,tgt:0,speed:14}, mouth:{cur:0,tgt:0,speed:10},
 };
 const $ = id => document.getElementById(id);
 const head=$('head'), torso=$('torso'), armL=$('armL'), forearmL=$('forearmL'), handL=$('handL'),
@@ -173,51 +165,61 @@ const mouths=[$('mouthClosed'),$('mouthEe'),$('mouthAh'),$('mouthOo')];
 const names=['closed','ee_small','ah_open','oo_round'];
 let t=0, last=performance.now(), frames=0, fpsT=performance.now(), talking=false, waving=false, talkTimer=null;
 
-// Eased interpolation: the whole reason it is fluid, not snappy.
-function step(dt){
-  for(const k in RIG){ const p=RIG[k]; p.cur += (p.tgt-p.cur)*(1-Math.exp(-dt*p.speed)); }
-}
+function step(dt){ for(const k in RIG){ const p=RIG[k]; p.cur += (p.tgt-p.cur)*(1-Math.exp(-dt*p.speed)); } }
 function render(){
-  const br=Math.sin(t*1.6)*0.012; // breathing
-  torso.setAttribute('transform',`translate(0 ${br*18}) scale(1 ${1+br})`);
-  head.setAttribute('transform',`translate(300 ${300+Math.sin(t*1.6)*2}) rotate(${RIG.headTurn.cur} ${0} ${130}) rotate(${RIG.headTilt.cur})`);
-  // eyes: blink = scaleY squash around eye line, look follows head turn slightly
+  const br=Math.sin(t*1.6);
+  torso.setAttribute('transform',`translate(0 ${br*2})`);
+  // head: pivot at neck (300,360 in page space = 0,110 in head-local space)
+  head.setAttribute('transform',`translate(300 250) rotate(${RIG.headTurn.cur} 0 110) rotate(${RIG.headTilt.cur})`);
   const blinkScale=1-RIG.blink.cur*0.92;
-  eyes.setAttribute('transform',`translate(${RIG.headTurn.cur*0.35} 0) scale(1 ${blinkScale})`);
-  browL.setAttribute('transform',`translate(-38 ${-36-RIG.brow.cur}) rotate(${-RIG.brow.cur*0.7})`);
-  browR.setAttribute('transform',`translate(38 ${-40-RIG.brow.cur}) rotate(${RIG.brow.cur*0.7})`);
-  // mouth: cross-fade, never a hard swap
-  const m=RIG.mouth.cur, i=Math.floor(m), f=m-i;
+  eyes.setAttribute('transform',`translate(${RIG.headTurn.cur*0.3} 0) scale(1 ${blinkScale})`);
+  browL.setAttribute('transform',`translate(-34 ${-38-RIG.brow.cur}) rotate(${-RIG.brow.cur*0.7})`);
+  browR.setAttribute('transform',`translate(34 ${-42-RIG.brow.cur}) rotate(${RIG.brow.cur*0.7})`);
+  const m=RIG.mouth.cur, i=Math.min(2,Math.floor(m)), f=m-i;
   mouths.forEach((el,idx)=>{ let o=0; if(idx===i) o=1-f; else if(idx===i+1) o=f; el.setAttribute('opacity',o.toFixed(3)); });
-  // wave arm: shoulder raise + elbow bend + wrist wave, all eased
-  const raise=RIG.armRaise.cur, wv=RIG.wave.cur*Math.sin(t*9)*14;
-  armL.setAttribute('transform',`translate(170 480) rotate(${-raise})`);
-  forearmL.setAttribute('transform',`translate(0 192) rotate(${-raise*0.55})`);
-  handL.setAttribute('transform',`translate(0 130) rotate(${wv})`);
+  // wave arm: positive rotation swings the down-pointing arm up-and-out to the left,
+  // forearm bends, wrist oscillates — hand ends up ABOVE shoulder height, to the side.
+  const raise=RIG.armRaise.cur, wv=RIG.wave.cur*Math.sin(t*9)*18;
+  armL.setAttribute('transform',`translate(172 445) rotate(${raise})`);
+  forearmL.setAttribute('transform',`translate(0 155) rotate(${-raise*0.45})`);
+  handL.setAttribute('transform',`translate(0 120) rotate(${wv})`);
 }
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt;
-  // idle life: slow sway + breathing + auto-blink
-  RIG.headTurn.tgt += Math.sin(t*0.5)*0.02;
-  if(Math.random()<dt*0.35 && RIG.blink.tgt<0.5){ RIG.blink.tgt=1; setTimeout(()=>RIG.blink.tgt=0,140); }
+  if(Math.random()<dt*0.35 && RIG.blink.tgt<0.5){ RIG.blink.tgt=1; setTimeout(()=>RIG.blink.tgt=0,150); }
   step(dt); render();
   frames++; if(now-fpsT>500){ $('fps').textContent=Math.round(frames*1000/(now-fpsT))+' fps'; frames=0; fpsT=now; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-// ---------- Controls ----------
-function bind(id, key, fmt){ const el=$(id); el.addEventListener('input',()=>{ RIG[key].tgt=+el.value; const v=$( 'v'+id.slice(1)); if(v) v.textContent=fmt(+el.value); }); }
-bind('sHead','headTurn',v=>v+'°'); bind('sTilt','headTilt',v=>v+'°');
-bind('sBrow','brow',v=>v); bind('sArm','armRaise',v=>v+'°');
-bind('sWave','wave',v=>v>0?'on':'off');
-$('sMouth').addEventListener('input',e=>{ RIG.mouth.tgt=+e.target.value; $('vMouth').textContent=names[+e.target.value]; });
-$('waveBtn').onclick=()=>{ waving=!waving; RIG.armRaise.tgt=waving?58:0; RIG.wave.tgt=waving?1:0; $('waveBtn').classList.toggle('active',waving); };
-$('idleBtn').onclick=()=>{ talking=false; waving=false; clearInterval(talkTimer); RIG.mouth.tgt=0; RIG.armRaise.tgt=0; RIG.wave.tgt=0; RIG.headTurn.tgt=0; RIG.brow.tgt=0; };
-$('talkBtn').onclick=()=>{ talking=!talking; if(talking){ talkTimer=setInterval(()=>{ RIG.mouth.tgt=[0,1,2,3,1,2][Math.floor(Math.random()*6)]; RIG.brow.tgt=Math.random()<0.3?4:0; },170); } else { clearInterval(talkTimer); RIG.mouth.tgt=0; } $('talkBtn').classList.toggle('active',talking); };
+// Slider <-> rig sync: buttons must update the sliders too, or the UI lies.
+function setParam(key, value, sliderId, labelId, fmt){
+  RIG[key].tgt=value;
+  if(sliderId){ const s=$(sliderId); if(s) s.value=value; }
+  if(labelId){ const l=$(labelId); if(l) l.textContent=fmt(value); }
+}
+function bind(id, key, fmt, labelId){ const el=$(id); el.addEventListener('input',()=>{ setParam(key,+el.value,null,labelId,fmt); }); }
+bind('sHead','headTurn',v=>v+'°','vHead'); bind('sTilt','headTilt',v=>v+'°','vTilt');
+bind('sBrow','brow',v=>v,'vBrow'); bind('sArm','armRaise',v=>v+'°','vArm');
+bind('sWave','wave',v=>v>0?'on':'off','vWave');
+$('sMouth').addEventListener('input',e=>{ setParam('mouth',+e.target.value,null,'vMouth',v=>names[v]); });
+function resetAll(){
+  talking=false; waving=false; clearInterval(talkTimer);
+  ['talkBtn','waveBtn','playBtn'].forEach(id=>$(id).classList.remove('active'));
+  setParam('mouth',0,'sMouth','vMouth',v=>names[v]);
+  setParam('armRaise',0,'sArm','vArm',v=>v+'°');
+  setParam('wave',0,'sWave','vWave',v=>'off');
+  setParam('headTurn',0,'sHead','vHead',v=>v+'°');
+  setParam('headTilt',0,'sTilt','vTilt',v=>v+'°');
+  setParam('brow',0,'sBrow','vBrow',v=>v);
+}
+$('waveBtn').onclick=()=>{ waving=!waving; setParam('armRaise',waving?105:0,'sArm','vArm',v=>v+'°'); setParam('wave',waving?100:0,'sWave','vWave',v=>v>0?'on':'off'); $('waveBtn').classList.toggle('active',waving); };
+$('idleBtn').onclick=()=>{ resetAll(); };
+$('talkBtn').onclick=()=>{ talking=!talking; if(talking){ talkTimer=setInterval(()=>{ setParam('mouth',[0,1,2,3,1,2][Math.floor(Math.random()*6)],'sMouth','vMouth',v=>names[v]); setParam('brow',Math.random()<0.3?4:0,'sBrow','vBrow',v=>v); },220); } else { clearInterval(talkTimer); setParam('mouth',0,'sMouth','vMouth',v=>names[v]); } $('talkBtn').classList.toggle('active',talking); };
 $('playBtn').onclick=()=>{
-  // Demo timeline: wave hello, then talk the line, head nods on beats — all eased keyframes.
-  const seq=[[0,()=>{RIG.armRaise.tgt=58;RIG.wave.tgt=1;RIG.brow.tgt=6;}],[900,()=>{RIG.wave.tgt=0;RIG.armRaise.tgt=0;}],[1200,()=>{RIG.mouth.tgt=2;RIG.headTurn.tgt=6;}],[1500,()=>{RIG.mouth.tgt=1;}],[1750,()=>{RIG.mouth.tgt=3;RIG.headTilt.tgt=4;}],[2000,()=>{RIG.mouth.tgt=2;RIG.headTurn.tgt=-4;}],[2300,()=>{RIG.mouth.tgt=1;}],[2600,()=>{RIG.mouth.tgt=3;RIG.brow.tgt=5;}],[2900,()=>{RIG.mouth.tgt=0;RIG.headTurn.tgt=0;RIG.headTilt.tgt=0;RIG.brow.tgt=0;}]];
+  resetAll(); $('playBtn').classList.add('active');
+  const seq=[[0,()=>{setParam('armRaise',105,'sArm','vArm',v=>v+'°');setParam('wave',100,'sWave','vWave',v=>'on');setParam('brow',6,'sBrow','vBrow',v=>v);}],[1100,()=>{setParam('wave',0,'sWave','vWave',v=>'off');setParam('armRaise',0,'sArm','vArm',v=>v+'°');}],[1400,()=>{setParam('mouth',2,'sMouth','vMouth',v=>names[v]);setParam('headTurn',6,'sHead','vHead',v=>v+'°');}],[1750,()=>{setParam('mouth',1,'sMouth','vMouth',v=>names[v]);}],[2100,()=>{setParam('mouth',3,'sMouth','vMouth',v=>names[v]);setParam('headTilt',4,'sTilt','vTilt',v=>v+'°');}],[2450,()=>{setParam('mouth',2,'sMouth','vMouth',v=>names[v]);setParam('headTurn',-4,'sHead','vHead',v=>v+'°');}],[2800,()=>{setParam('mouth',1,'sMouth','vMouth',v=>names[v]);}],[3150,()=>{setParam('mouth',3,'sMouth','vMouth',v=>names[v]);setParam('brow',5,'sBrow','vBrow',v=>v);}],[3600,()=>{resetAll();}]];
   seq.forEach(([ms,fn])=>setTimeout(fn,ms));
 };
 </script>
